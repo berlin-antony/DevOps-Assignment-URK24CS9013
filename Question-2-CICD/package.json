@@ -1,0 +1,11 @@
+{
+  "name": "devops-online-shopping-demo",
+  "version": "1.0.0",
+  "description": "Student-level online shopping API for DevOps CI/CD assignment",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test"
+  },
+  "engines": { "node": ">=20" }
+}

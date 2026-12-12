@@ -1,0 +1,42 @@
+name: Online Shopping CI-CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run automated tests
+        working-directory: Question-2-CICD
+        run: npm test
+      - name: Build Docker image
+        run: docker build -t online-shopping-demo:latest Question-2-CICD
+
+  publish-image:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: test-and-build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+      - name: Log in to GitHub Container Registry
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+      - name: Build and push Docker image
+        run: |
+          IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}/online-shopping-demo"
+          docker build -t "$IMAGE:latest" Question-2-CICD
+          docker push "$IMAGE:latest"
